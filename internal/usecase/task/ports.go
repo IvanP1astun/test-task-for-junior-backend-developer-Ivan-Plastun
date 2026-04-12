@@ -2,6 +2,7 @@ package task
 
 import (
 	"context"
+	"time"
 
 	taskdomain "example.com/taskservice/internal/domain/task"
 )
@@ -22,14 +23,26 @@ type Usecase interface {
 	List(ctx context.Context) ([]taskdomain.Task, error)
 }
 
+type RecurrenceInput struct {
+    Type          string      
+    Interval      int64
+    DayOfMonth    int64
+    SpecificDates []time.Time
+    Parity        string
+}
+
 type CreateInput struct {
 	Title       string
 	Description string
 	Status      taskdomain.Status
+	ScheduledAt time.Time
+    Recurrence  *RecurrenceInput
 }
 
 type UpdateInput struct {
 	Title       string
 	Description string
 	Status      taskdomain.Status
+	ScheduledAt time.Time
+    Recurrence  *RecurrenceInput
 }

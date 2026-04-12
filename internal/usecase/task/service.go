@@ -22,7 +22,7 @@ func NewService(repo Repository) *Service {
 }
 
 func (s *Service) Create(ctx context.Context, input CreateInput) (*taskdomain.Task, error) {
-	normalized, err := validateCreateInput(input)
+	normalized, err := s.validateCreateInput(input)
 	if err != nil {
 		return nil, err
 	}
@@ -31,6 +31,9 @@ func (s *Service) Create(ctx context.Context, input CreateInput) (*taskdomain.Ta
 		Title:       normalized.Title,
 		Description: normalized.Description,
 		Status:      normalized.Status,
+		ScheduledAt: input.ScheduledAt,
+		CreatedAt:   time.Now(),
+		UpdatedAt:   time.Now(),
 	}
 	now := s.now()
 	model.CreatedAt = now
@@ -90,7 +93,7 @@ func (s *Service) List(ctx context.Context) ([]taskdomain.Task, error) {
 	return s.repo.List(ctx)
 }
 
-func validateCreateInput(input CreateInput) (CreateInput, error) {
+func (s *Service) validateCreateInput(input CreateInput) (CreateInput, error) {
 	input.Title = strings.TrimSpace(input.Title)
 	input.Description = strings.TrimSpace(input.Description)
 
@@ -104,6 +107,16 @@ func validateCreateInput(input CreateInput) (CreateInput, error) {
 
 	if !input.Status.Valid() {
 		return CreateInput{}, fmt.Errorf("%w: invalid status", ErrInvalidInput)
+	}
+
+	if input.ScheduledAt.IsZero() {
+		input.ScheduledAt = s.now()
+	}
+
+	if input.Recurrence != nil {
+		if err := validateRecurrence(input.Recurrence); err != nil {
+			return CreateInput{}, err
+		}
 	}
 
 	return input, nil
@@ -122,4 +135,28 @@ func validateUpdateInput(input UpdateInput) (UpdateInput, error) {
 	}
 
 	return input, nil
+}
+
+func validateRecurrence(r *RecurrenceInput) error {
+	switch r.Type {
+	case taskdomain.RecurrenceDaily:
+		if r.Interval <= 0 {
+			return fmt.Errorf("%w: interval must be > 0 for daily tasks", ErrInvalidInput)
+		}
+	case taskdomain.RecurrenceMonthly:
+		if r.DayOfMonth < 1 || r.DayOfMonth > 31 {
+			return fmt.Errorf("%w: day_of_month must be between 1 and 31", ErrInvalidInput)
+		}
+	case taskdomain.RecurrenceDates:
+		if len(r.SpecificDates) == 0 {
+			return fmt.Errorf("%w: specific_dates cannot be empty", ErrInvalidInput)
+		}
+	case taskdomain.RecurrenceParity:
+		if r.Parity != "even" && r.Parity != "odd" {
+			return fmt.Errorf("%w: parity must be 'even' or 'odd'", ErrInvalidInput)
+		}
+	default:
+		return fmt.Errorf("%w: unknown recurrence type", ErrInvalidInput)
+	}
+	return nil
 }
