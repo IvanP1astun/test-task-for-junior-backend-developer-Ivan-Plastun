@@ -18,8 +18,8 @@ type taskMutationDTO struct {
 	Title       string            `json:"title"`
 	Description string            `json:"description"`
 	Status      taskdomain.Status `json:"status"`
-	ScheduledAt time.Time        `json:"scheduled_at"`
-	Recurrence  *recurrenceDTO   `json:"recurrence,omitempty"`
+	ScheduledAt time.Time         `json:"scheduled_at"`
+	Recurrence  *recurrenceDTO    `json:"recurrence,omitempty"`
 }
 
 type taskDTO struct {

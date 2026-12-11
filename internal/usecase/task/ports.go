@@ -24,11 +24,11 @@ type Usecase interface {
 }
 
 type RecurrenceInput struct {
-    Type          string      
-    Interval      int64
-    DayOfMonth    int64
-    SpecificDates []time.Time
-    Parity        string
+	Type          string
+	Interval      int64
+	DayOfMonth    int64
+	SpecificDates []time.Time
+	Parity        string
 }
 
 type CreateInput struct {
@@ -36,7 +36,7 @@ type CreateInput struct {
 	Description string
 	Status      taskdomain.Status
 	ScheduledAt time.Time
-    Recurrence  *RecurrenceInput
+	Recurrence  *RecurrenceInput
 }
 
 type UpdateInput struct {
@@ -44,5 +44,5 @@ type UpdateInput struct {
 	Description string
 	Status      taskdomain.Status
 	ScheduledAt time.Time
-    Recurrence  *RecurrenceInput
+	Recurrence  *RecurrenceInput
 }
