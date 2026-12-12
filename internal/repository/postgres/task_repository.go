@@ -44,7 +44,7 @@ func (r *Repository) Create(ctx context.Context, task *taskdomain.Task) (*taskdo
 		rParity = &task.Recurrence.Parity
 	}
 
-	row := r.pool.QueryRow(ctx, query, 
+	row := r.pool.QueryRow(ctx, query,
 		task.Title, task.Description, task.Status, task.CreatedAt, task.UpdatedAt,
 		task.ScheduledAt, task.ParentID, rType, rInterval, rDay, rDates, rParity,
 	)
@@ -109,9 +109,9 @@ func (r *Repository) Update(ctx context.Context, task *taskdomain.Task) (*taskdo
 		rParity = &task.Recurrence.Parity
 	}
 
-	row := r.pool.QueryRow(ctx, query, 
-		task.Title, task.Description, task.Status, task.UpdatedAt, 
-		task.ScheduledAt, rType, rInterval, rDay, rDates, rParity, 
+	row := r.pool.QueryRow(ctx, query,
+		task.Title, task.Description, task.Status, task.UpdatedAt,
+		task.ScheduledAt, rType, rInterval, rDay, rDates, rParity,
 		task.ID,
 	)
 	updated, err := scanTask(row)
@@ -179,11 +179,11 @@ type taskScanner interface {
 
 func scanTask(scanner taskScanner) (*taskdomain.Task, error) {
 	var (
-		task   taskdomain.Task
-		status string
-		rType, rParity *string
+		task            taskdomain.Task
+		status          string
+		rType, rParity  *string
 		rInterval, rDay *int
-		rDates         []time.Time
+		rDates          []time.Time
 	)
 
 	if err := scanner.Scan(
@@ -207,9 +207,15 @@ func scanTask(scanner taskScanner) (*taskdomain.Task, error) {
 			Type:          *rType,
 			SpecificDates: rDates,
 		}
-		if rInterval != nil { task.Recurrence.Interval = *rInterval }
-		if rDay != nil { task.Recurrence.DayOfMonth = *rDay }
-		if rParity != nil { task.Recurrence.Parity = *rParity }
+		if rInterval != nil {
+			task.Recurrence.Interval = *rInterval
+		}
+		if rDay != nil {
+			task.Recurrence.DayOfMonth = *rDay
+		}
+		if rParity != nil {
+			task.Recurrence.Parity = *rParity
+		}
 	}
 
 	return &task, nil

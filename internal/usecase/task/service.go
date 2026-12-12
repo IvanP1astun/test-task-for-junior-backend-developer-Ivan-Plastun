@@ -27,17 +27,16 @@ func (s *Service) Create(ctx context.Context, input CreateInput) (*taskdomain.Ta
 		return nil, err
 	}
 
+	now := s.now()
 	model := &taskdomain.Task{
 		Title:       normalized.Title,
 		Description: normalized.Description,
 		Status:      normalized.Status,
-		ScheduledAt: input.ScheduledAt,
-		CreatedAt:   time.Now(),
-		UpdatedAt:   time.Now(),
+		ScheduledAt: normalized.ScheduledAt,
+		Recurrence:  toRecurrence(normalized.Recurrence),
+		CreatedAt:   now,
+		UpdatedAt:   now,
 	}
-	now := s.now()
-	model.CreatedAt = now
-	model.UpdatedAt = now
 
 	created, err := s.repo.Create(ctx, model)
 	if err != nil {
@@ -65,11 +64,22 @@ func (s *Service) Update(ctx context.Context, id int64, input UpdateInput) (*tas
 		return nil, err
 	}
 
+	// PUT without scheduled_at keeps the current time instead of resetting it to the zero date.
+	if normalized.ScheduledAt.IsZero() {
+		current, err := s.repo.GetByID(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		normalized.ScheduledAt = current.ScheduledAt
+	}
+
 	model := &taskdomain.Task{
 		ID:          id,
 		Title:       normalized.Title,
 		Description: normalized.Description,
 		Status:      normalized.Status,
+		ScheduledAt: normalized.ScheduledAt,
+		Recurrence:  toRecurrence(normalized.Recurrence),
 		UpdatedAt:   s.now(),
 	}
 
@@ -134,6 +144,12 @@ func validateUpdateInput(input UpdateInput) (UpdateInput, error) {
 		return UpdateInput{}, fmt.Errorf("%w: invalid status", ErrInvalidInput)
 	}
 
+	if input.Recurrence != nil {
+		if err := validateRecurrence(input.Recurrence); err != nil {
+			return UpdateInput{}, err
+		}
+	}
+
 	return input, nil
 }
 
@@ -159,4 +175,18 @@ func validateRecurrence(r *RecurrenceInput) error {
 		return fmt.Errorf("%w: unknown recurrence type", ErrInvalidInput)
 	}
 	return nil
+}
+
+func toRecurrence(r *RecurrenceInput) *taskdomain.Recurrence {
+	if r == nil {
+		return nil
+	}
+
+	return &taskdomain.Recurrence{
+		Type:          r.Type,
+		Interval:      r.Interval,
+		DayOfMonth:    r.DayOfMonth,
+		SpecificDates: r.SpecificDates,
+		Parity:        r.Parity,
+	}
 }

@@ -32,6 +32,7 @@ func (h *TaskHandler) Create(w http.ResponseWriter, r *http.Request) {
 		Description: req.Description,
 		Status:      req.Status,
 		ScheduledAt: req.ScheduledAt,
+		Recurrence:  req.Recurrence.toInput(),
 	})
 	if err != nil {
 		writeUsecaseError(w, err)
@@ -75,6 +76,7 @@ func (h *TaskHandler) Update(w http.ResponseWriter, r *http.Request) {
 		Description: req.Description,
 		Status:      req.Status,
 		ScheduledAt: req.ScheduledAt,
+		Recurrence:  req.Recurrence.toInput(),
 	})
 	if err != nil {
 		writeUsecaseError(w, err)
