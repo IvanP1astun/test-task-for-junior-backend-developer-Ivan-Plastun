@@ -1,1 +1,8 @@
 .ruby-lsp
+.idea/
+.vscode/
+*.test
+*.out
+coverage.out
+/bin/
+.env
