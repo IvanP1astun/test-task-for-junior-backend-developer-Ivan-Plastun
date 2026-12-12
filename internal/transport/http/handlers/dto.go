@@ -4,6 +4,7 @@ import (
 	"time"
 
 	taskdomain "example.com/taskservice/internal/domain/task"
+	taskusecase "example.com/taskservice/internal/usecase/task"
 )
 
 type recurrenceDTO struct {
@@ -55,4 +56,19 @@ func newTaskDTO(task *taskdomain.Task) taskDTO {
 	}
 
 	return dto
+}
+
+// toInput converts the request body into the usecase input.
+func (d *recurrenceDTO) toInput() *taskusecase.RecurrenceInput {
+	if d == nil {
+		return nil
+	}
+
+	return &taskusecase.RecurrenceInput{
+		Type:          d.Type,
+		Interval:      d.Interval,
+		DayOfMonth:    d.DayOfMonth,
+		SpecificDates: d.SpecificDates,
+		Parity:        d.Parity,
+	}
 }

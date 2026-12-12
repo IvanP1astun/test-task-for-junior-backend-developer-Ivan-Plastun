@@ -25,8 +25,8 @@ type Usecase interface {
 
 type RecurrenceInput struct {
 	Type          string
-	Interval      int64
-	DayOfMonth    int64
+	Interval      int
+	DayOfMonth    int
 	SpecificDates []time.Time
 	Parity        string
 }
